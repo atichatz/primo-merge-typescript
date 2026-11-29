@@ -1,98 +1,62 @@
-# Merge three sorted arrays (TypeScript)
+# Merge Arrays - TypeScript
 
-Merge two ascending arrays and one descending array into a new ascending array,
-without any sorting function. Duplicate values are retained and inputs are unchanged.
+A small TypeScript project that merges three sorted arrays into one array in ascending order, without using `sort()`.
 
-## Requirements and setup
+The first two arrays must be sorted from smallest to largest. The third must be sorted from largest to smallest. The function keeps duplicate values and leaves the original arrays unchanged. Inputs are assumed to contain nonnegative safe integers in the required order.
 
-Install Node.js 22 or newer, which includes npm. From the project directory:
+## Setup
+
+You will need Node.js 22 or newer and npm.
 
 ```sh
+git clone https://github.com/atichatz/primo-merge-typescript.git
+cd primo-merge-typescript
 npm install
 ```
 
-There are no runtime dependencies; TypeScript and Node type declarations are
-development dependencies pinned to exact versions. `npm install` generates a
-lockfile; commit it, then use `npm ci` for subsequent reproducible installs.
-
-## Execute the example
+## Run the example
 
 ```sh
 npm start
 ```
 
-This compiles the TypeScript and runs `index.ts`.
-The example merges `[0, 3, 8]`, `[1, 3, 9]`, and `[10, 5, 2]`:
+The example in `index.ts` calls:
 
-```text
-[0, 1, 2, 3, 3, 5, 8, 9, 10]
+```ts
+merge([0, 3, 8], [1, 3, 9], [10, 5, 2]);
+// Result: [0, 1, 2, 3, 3, 5, 8, 9, 10]
 ```
 
-## Run unit tests
+## Run the tests
 
 ```sh
 npm test
 ```
 
-Tests use Node's built-in test runner and strict assertions. They cover
-interleaved values, empty inputs (all combinations), duplicates, zero,
-singletons, equal values, unequal lengths, maximum safe integers, input
-immutability, and a 30,000-element result. No test uses a sorting function.
+There are 15 tests using Node's built-in test runner. They cover empty arrays, duplicate values, zero, different array lengths, single values, large integers, and a large input. There is also a test to check that the input arrays are not changed.
 
-Compile without running:
+To compile the project separately:
 
 ```sh
 npm run build
 ```
 
-## Function
+## How it works
 
-```ts
-merge(
-  collection_1: readonly number[],
-  collection_2: readonly number[],
-  collection_3: readonly number[],
-): number[]
-```
+The function uses one pointer for each array. It reads the first two arrays from the beginning and the third from the end, so each pointer starts at the smallest available value.
 
-TypeScript uses `number` rather than a separate `int` type. Preconditions:
-all values are nonnegative safe integers; collections 1 and 2 are sorted
-ascending and collection 3 is sorted descending. These preconditions are
-assumed, not validated at runtime. `readonly` also accepts ordinary `number[]`.
+Each step adds the smallest of those three values to the result and moves that pointer to the next value. This continues until all three arrays have been read.
 
-Read collections 1 and 2 from the start and collection 3 from the end.
-At each step append the smallest current value and move only its pointer.
-An exhausted input contributes an `Infinity` sentinel, which cannot collide
-with the allowed finite integer inputs. Each remaining input exposes its
-smallest unconsumed value, so the chosen value is the smallest remaining
-across all three inputs. This maintains ascending order until all values
-have been consumed.
+For `n` total elements, the time complexity is **O(n)**. The result takes **O(n)** space, while the pointers use **O(1)** extra space.
 
-For N total input elements, time is O(N), output space is O(N), and working
-space excluding the returned array is O(1). There is no sorting, reversal,
-or mutation of the inputs.
+## Files
 
-## Publish to GitHub
+- `merge.ts` - the merge function
+- `merge.test.ts` - unit tests
+- `index.ts` - an example of calling the function
+- `tsconfig.json` - TypeScript settings
+- `package.json` - dependencies and run commands
 
-Create an empty public GitHub repository (without a generated README).
-After extracting this project and opening its directory:
+## Test status
 
-```sh
-git init -b main
-git add .
-git commit -m "Implement linear merge with unit tests"
-git remote add origin https://github.com/atichatz/primo-merge-typescript.git
-git push -u origin main
-```
-
-Replace `YOUR_USERNAME` and the repository name with your actual destination.
-Submit that repository URL; ensure the evaluator can access it.
-
-## Verification in the authoring environment
-
-All 15 tests and the example passed on Node.js 24.14.0 after removing TypeScript
-annotations with Node's `stripTypeScriptTypes` API. The environment could not
-resolve registry.npmjs.org (ENOTFOUND), so dependency installation and the
-`tsc` build could not be verified here. Run `npm install` followed by `npm test`
-on a machine with registry access to verify static type checking as well.
-
+All 15 tests and the example passed on Node.js 24.14.0 using Node's TypeScript stripping API. The TypeScript compiler build has not been checked yet because this environment could not connect to the npm registry. To check both compilation and tests, run `npm install` and then `npm test`.
