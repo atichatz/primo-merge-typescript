@@ -1,0 +1,18 @@
+{
+  "name": "merge-three-sorted-arrays",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Merge two ascending arrays and one descending array without sorting.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/index.js",
+    "test": "npm run build && node --test dist/merge.test.js"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.7.3"
+  }
+}
+
